@@ -2,17 +2,29 @@ import { useState } from "react";
 
 export function Botao() {
     const [contas, setContas] = useState('');
+
+    const sinais = ['+', '-', '*', '/', '.'];
     // Esta variável avisa se o que está na tela é um resultado final
     const [limparNaProxima, setLimparNaProxima] = useState(false);
 
+    function sanitizeInput(value) {
+        return value.replace(/[^0-9+\-*/.]/g, '');
+    }
+
     function handleChange(e) {
-        setContas(e.target.value);
+        const novoValor = sanitizeInput(e.target.value);
+        setContas(novoValor);
         setLimparNaProxima(false); // Se o usuário editou manualmente, não é mais um "resultado pronto"
     }
 
     function handleKeyDown(e) {
         if (e.key === 'Enter') {
             handleEqual();
+            return;
+        }
+        
+        if (e.key.length === 1 && !/[0-9+\-*/.]/.test(e.key)) {
+            e.preventDefault();
         }
     }
 
@@ -94,7 +106,7 @@ export function Botao() {
     return (
         <div className="Calculadora">
             
-            <input className='contas' type='text' textMode='number' value={contas} onChange={handleChange} onKeyDown={handleKeyDown} />
+            <input className='contas' type='text' value={contas} onChange={handleChange} onKeyDown={handleKeyDown} />
 
             <div className="botoes">
                 <button value='1' onClick={handleClick}>1</button>
